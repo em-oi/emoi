@@ -2,7 +2,7 @@
 # ONE THING TO CHANGE: replace YOUR-GITHUB-USERNAME below with your GitHub username.
 backend:
   name: github
-  repo: YOUR-GITHUB-USERNAME/emoi
+  repo: em-oi/emoi
   branch: main
 
 site_url: /
