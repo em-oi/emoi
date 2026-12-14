@@ -38,3 +38,5 @@ A guide to photobooths around the world.
 - **Change the featured booths:** Admin → Featured booths. The first three show on the home page.
 
 Live at em-oi.netlify.app.
+
+Forms turned on.
