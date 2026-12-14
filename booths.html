@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booths near you · emơi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.res{display:grid;gap:28px;align-items:start;padding-top:22px;padding-bottom:60px}
+.res.split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.res.list #mapBox{display:none}
+.res.list .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.res.maponly #listBox{display:none}
+.res.maponly #mapBox{height:75vh}
+.cards{display:grid;gap:16px}
+#mapBox{position:sticky;top:16px;height:calc(100vh - 32px);min-height:420px}
+@media(max-width:900px){.res.split{grid-template-columns:minmax(0,1fr)}.res.split #mapBox{position:relative;top:0;height:380px;order:-1}}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+
+<div class="wrap wide" style="display:flex;flex-direction:column;gap:14px;padding-bottom:18px;border-bottom:2px dotted var(--dot)">
+  <form id="searchForm" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <label for="q" style="font-size:13px;font-weight:600">Near</label>
+    <input id="q" name="q" class="field" type="text" placeholder="City or country" style="flex:0 1 300px;height:44px">
+    <button class="btn small" type="submit">Search</button>
+    <button class="btn line small" type="button" id="locate">Use my location</button>
+    <div class="seg" role="group" aria-label="View" style="margin-left:auto">
+      <button type="button" data-v="list">List</button><button type="button" data-v="split">List + map</button><button type="button" data-v="maponly">Map</button>
+    </div>
+  </form>
+  <div class="chips" id="filters"></div>
+</div>
+
+<main class="wrap wide res split" id="res">
+  <section id="listBox" aria-live="polite">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+      <h1 class="script" id="title" style="font-size:clamp(38px,5vw,48px)">Booths near you</h1>
+      <span class="small" id="sortNote"></span>
+    </div>
+    <p id="msg" class="small" style="margin:0 0 14px"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section id="mapBox" class="map" aria-label="Map"></section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/emoi.js"></script>
+<script>
+{
+  const E = Emoi, { esc } = E;
+  E.chrome('find');
+  const res = document.getElementById('res'), cardsEl = document.getElementById('cards'), msg = document.getElementById('msg');
+  let booths = [], centre = null, area = null, markers = null, map = null;
+
+  /* Filters */
+  const F = [['Analogue', b => b.type === 'analogue'], ['Digital', b => b.type === 'digital'], ['Black & white', b => b.tone === 'bw' || b.tone === 'sepia'],
+    ['Colour', b => b.tone === 'colour'], ['Under £5', b => b.price_value != null && b.price_value <= 5], ['Walk-in', b => b.booking === 'walk-in' || b.booking === 'both'],
+    ['QR video', b => b.qr_video === 'yes'], ['Props', b => b.props === 'yes'], ['Stores', b => b.kind === 'store'], ['Pop-ups', b => b.kind === 'popup']];
+  const on = new Set();
+  const fEl = document.getElementById('filters');
+  fEl.innerHTML = F.map(([n], i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${n}</button>`).join('');
+  fEl.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; const i = +c.dataset.i;
+    on.has(i) ? on.delete(i) : on.add(i); c.setAttribute('aria-pressed', on.has(i)); render(); });
+
+  /* View switch, remembered on this device */
+  const seg = document.querySelector('.seg');
+  function setView(v) { res.className = 'wrap wide res ' + v; seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+    try { localStorage.setItem('emoi-view', v) } catch (e) {} setTimeout(() => map && map.invalidateSize(), 50); }
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  let saved = null; try { saved = localStorage.getItem('emoi-view') } catch (e) {}
+  setView(saved || (innerWidth > 900 ? 'split' : 'list'));
+
+  function initMap() {
+    if (map || !window.L) return;
+    map = E.baseMap('mapBox'); markers = L.layerGroup().addTo(map); map.setView([51.51, -0.13], 12);
+  }
+
+  function render() {
+    if (!centre) return;
+    let list = booths.map(b => ({ ...b, d: E.km(centre, b) }));
+    if (area) list = list.filter(b => b.lat <= area[1] && b.lat >= area[0] && b.lng >= area[2] && b.lng <= area[3]);
+    else list = list.filter(b => b.d < 40);
+    let note = '';
+    if (!list.length) { list = booths.map(b => ({ ...b, d: E.km(centre, b) })).sort((a, b) => a.d - b.d).slice(0, 10); note = `No booths listed near ${centre.label} yet, so here are the closest ones we know.`; }
+    /* Filters in the same family (type, tone, kind) are "either", different families are "and" */
+    const fam = { 0: 'type', 1: 'type', 2: 'tone', 3: 'tone', 8: 'kind', 9: 'kind' };
+    const byFam = {}; [...on].forEach(i => { const k = fam[i] ?? 'f' + i; (byFam[k] ||= []).push(F[i][1]); });
+    list = list.filter(b => Object.values(byFam).every(fs => fs.some(f => f(b)))).sort((a, b) => a.d - b.d);
+    document.getElementById('title').textContent = `${list.length} ${list.length === 1 ? 'booth' : 'booths'} near ${centre.label}`;
+    document.getElementById('sortNote').textContent = 'Sorted by distance';
+    msg.textContent = note;
+    cardsEl.innerHTML = list.length ? list.map((b, i) => `<a class="bcard" href="booth.html?id=${encodeURIComponent(b.id)}">
+      <div class="thumb"><span class="num">${i + 1}</span>${E.boothArt(b)}</div>
+      ${E.exampleStrip(b)}
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${esc(b.name)}</h3><span style="font-size:15px;font-weight:600;white-space:nowrap">${esc(b.price || '')}</span></div>
+        <p style="margin:0;font-size:13px;color:var(--muted)">${E.fmtKm(b.d)} · ${esc(b.address)}</p>
+        <p style="margin:0;font-size:13px;font-weight:600">${esc(E.format(b))}${b.kind !== 'booth' ? ' · ' + E.label.kind(b.kind) : ''}</p>
+        ${b.hours ? `<p style="margin:0;font-size:13px;color:var(--muted)">Open ${esc(b.hours)}</p>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${E.tags(b)}</div>
+      </div></a>`).join('') : '<p class="dotted" style="padding:28px;text-align:center;color:var(--muted)">No booths match those filters. Try turning one off.</p>';
+    if (map) {
+      markers.clearLayers();
+      const pts = list.map((b, i) => { L.marker([b.lat, b.lng], { icon: E.pinIcon(b, i + 1), title: b.name }).bindPopup(E.popup(b)).addTo(markers); return [b.lat, b.lng]; });
+      if (centre.me) L.marker([centre.lat, centre.lng], { icon: E.meIcon(), title: 'You' }).addTo(markers);
+      if (pts.length) map.fitBounds(L.latLngBounds(pts.concat(centre.me ? [[centre.lat, centre.lng]] : [])).pad(0.15), { maxZoom: 15 });
+    }
+  }
+
+  async function searchPlace(q) {
+    msg.textContent = 'Searching…'; area = null;
+    const t = q.trim().toLowerCase();
+    const textHit = booths.filter(b => [b.city, b.country, b.area].some(v => (v || '').toLowerCase() === t));
+    try {
+      const g = await E.geocode(q);
+      if (g) { centre = { lat: g.lat, lng: g.lng, label: g.label };
+        const [s, n, w, e] = g.box; if ((n - s) > 1.5 || (e - w) > 1.5) area = [s, n, w, e]; }
+    } catch (e) {}
+    if (!centre && textHit.length) centre = { lat: textHit[0].lat, lng: textHit[0].lng, label: textHit[0].city };
+    if (!centre) { msg.textContent = `We couldn’t find "${q}". Try a city or country name.`; return; }
+    history.replaceState(null, '', '?q=' + encodeURIComponent(q));
+    render();
+  }
+
+  function locate() {
+    if (!navigator.geolocation) { msg.textContent = 'Your browser can’t share its location. Type a city instead.'; return; }
+    msg.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(p => { centre = { lat: p.coords.latitude, lng: p.coords.longitude, label: 'you', me: true }; area = null;
+      history.replaceState(null, '', '?near=me'); render(); },
+      () => { msg.textContent = 'Location is turned off. Type a city or country instead.'; }, { timeout: 10000 });
+  }
+  document.getElementById('locate').addEventListener('click', locate);
+  document.getElementById('searchForm').addEventListener('submit', e => { e.preventDefault(); centre = null; const q = document.getElementById('q').value; if (q.trim()) searchPlace(q); });
+
+  E.load('booths').then(d => {
+    booths = d.booths; initMap();
+    const q = E.qs('q');
+    if (E.qs('near') === 'me') locate();
+    else { document.getElementById('q').value = q || 'London'; searchPlace(q || 'London'); }
+  });
+}
+</script>
+</body>
+</html>

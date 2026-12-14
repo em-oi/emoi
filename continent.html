@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booths by continent · emơi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.layout{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;padding-top:22px;padding-bottom:60px}
+aside{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:14px}
+#bigMap{flex:999 1 560px;height:min(82vh,820px);min-height:420px}
+.area{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;padding:10px 14px;border:2px dotted var(--dot);border-radius:4px;background:var(--card);text-align:left;cursor:pointer}
+.area:hover{background:var(--blush)}
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:600}
+.crumbs button{border:0;background:none;padding:4px 0;cursor:pointer;color:var(--soft)}
+.crumbs button:last-of-type{color:var(--ink)}
+.key{padding:14px 16px;background:var(--card);border-radius:4px;display:flex;flex-direction:column;gap:9px;font-size:13px}
+.key span{display:flex;align-items:center;gap:10px}
+@media(max-width:700px){aside{max-width:none}#bigMap{height:60vh;order:-1}}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<div class="wrap wide" style="padding-bottom:16px;border-bottom:2px dotted var(--dot);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <span style="font-size:13px;font-weight:600;margin-right:4px">Show</span><div class="chips" id="filters"></div>
+</div>
+<main class="wrap wide layout">
+  <aside>
+    <div class="crumbs" id="crumbs"></div>
+    <h1 class="script" id="title">Europe</h1>
+    <p class="lead" id="sub" style="margin:0"></p>
+    <div id="areas" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+    <div class="key">
+      <p style="margin:0;font-weight:600">Key</p>
+      <span><span class="pin" style="width:16px;height:16px"></span>Analogue booth</span>
+      <span><span class="pin digital" style="width:16px;height:16px"></span>Digital booth</span>
+      <span><span class="pin digital store" style="width:16px;height:16px"></span>Photo store, several booths inside</span>
+      <span><span class="pin popup" style="width:16px;height:16px"></span>Pop-up, for a limited time</span>
+    </div>
+  </aside>
+  <section id="bigMap" class="map" aria-label="Map"></section>
+</main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/emoi.js"></script>
+<script>
+{
+  const E = Emoi, { esc } = E;
+  E.chrome('find');
+  const cid = E.CONTINENTS[E.qs('c')] ? E.qs('c') : 'europe', C = E.CONTINENTS[cid];
+  document.title = C.name + ' · emơi';
+  const F = [['Analogue', 'type', b => b.type === 'analogue'], ['Digital', 'type', b => b.type === 'digital'], ['Black & white', 'tone', b => b.tone === 'bw' || b.tone === 'sepia'],
+    ['Colour', 'tone', b => b.tone === 'colour'], ['Booths', 'kind', b => b.kind === 'booth'], ['Stores', 'kind', b => b.kind === 'store'], ['Pop-ups', 'kind', b => b.kind === 'popup']];
+  const on = new Set();
+  const fEl = document.getElementById('filters');
+  fEl.innerHTML = F.map(([n], i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${n}</button>`).join('');
+  fEl.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; const i = +c.dataset.i; on.has(i) ? on.delete(i) : on.add(i); c.setAttribute('aria-pressed', on.has(i)); draw(); });
+  const pass = b => { const fam = {}; on.forEach(i => (fam[F[i][1]] ||= []).push(F[i][2])); return Object.values(fam).every(fs => fs.some(f => f(b))); };
+
+  let all = [], focus = { country: null, city: null };
+  const map = window.L ? E.baseMap('bigMap', { minZoom: 2 }) : null, layer = map ? L.layerGroup().addTo(map) : null;
+  if (map) map.fitBounds(C.bounds);
+
+  const centreOf = list => ({ lat: list.reduce((s, b) => s + b.lat, 0) / list.length, lng: list.reduce((s, b) => s + b.lng, 0) / list.length });
+  const groupBy = (list, k) => list.reduce((g, b) => ((g[b[k]] ||= []).push(b), g), {});
+  const zoomTo = list => { if (map && list.length) map.fitBounds(L.latLngBounds(list.map(b => [b.lat, b.lng])).pad(0.3), { maxZoom: 14 }); };
+
+  function pickCountry(c) { focus = { country: c, city: null }; zoomTo(all.filter(b => b.country === c)); draw(); }
+  function pickCity(c) { focus = { ...focus, city: c }; zoomTo(all.filter(b => b.city === c && b.country === focus.country)); draw(); }
+
+  function draw() {
+    const list = all.filter(pass);
+    /* Side list and title follow what you've picked */
+    const crumbs = [[C.name, () => { focus = { country: null, city: null }; map && map.fitBounds(C.bounds); draw(); }]];
+    if (focus.country) crumbs.push([focus.country, () => pickCountry(focus.country)]);
+    if (focus.city) crumbs.push([focus.city, () => pickCity(focus.city)]);
+    const cr = document.getElementById('crumbs');
+    cr.innerHTML = crumbs.map(([n], i) => `<button type="button" data-i="${i}">${esc(n)}</button>${i < crumbs.length - 1 ? '<span style="color:#b8b2b1">›</span>' : ''}`).join('');
+    cr.onclick = e => { const b = e.target.closest('button'); if (b) crumbs[+b.dataset.i][1](); };
+    document.getElementById('title').textContent = focus.city || focus.country || C.name;
+    let rows;
+    if (!focus.country) { const g = groupBy(list, 'country'); rows = Object.keys(g).sort().map(k => ({ name: k, meta: [...new Set(g[k].map(b => b.city))].join(' · '), n: g[k].length, go: () => pickCountry(k) })); }
+    else if (!focus.city) { const g = groupBy(list.filter(b => b.country === focus.country), 'city'); rows = Object.keys(g).sort().map(k => ({ name: k, meta: 'Tap to zoom in', n: g[k].length, go: () => pickCity(k) })); }
+    else { const g = groupBy(list.filter(b => b.city === focus.city), 'area'); rows = Object.keys(g).sort().map(k => ({ name: k, meta: g[k].map(b => b.name).join(', '), n: g[k].length, go: () => zoomTo(g[k]) })); }
+    document.getElementById('sub').textContent = rows.length ? 'Pick a place on the map or in the list.' : `No booths listed in ${C.name} yet. Know one? Tell us on the About page.`;
+    const areas = document.getElementById('areas');
+    areas.innerHTML = rows.map((r, i) => `<button type="button" class="area" data-i="${i}"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">${esc(r.name)}</span><span style="font-size:12px;color:var(--soft)">${esc(r.meta)}</span></span><span style="font-weight:600">${r.n}</span></button>`).join('');
+    areas.onclick = e => { const b = e.target.closest('.area'); if (b) rows[+b.dataset.i].go(); };
+    pins(list);
+  }
+
+  /* Zoomed out: one bubble per country. Further in: per city. Close up: every booth. */
+  function pins(list) {
+    if (!map) return; layer.clearLayers();
+    const z = map.getZoom(), bubble = (name, items, onTap) => {
+      const c = centreOf(items), s = 40 + Math.min(String(items.length).length * 6, 18);
+      L.marker([c.lat, c.lng], { icon: L.divIcon({ className: '', html: `<div class="cluster" style="width:${s}px;height:${s}px;position:relative">${items.length}<span>${esc(name)}</span></div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }), title: name })
+        .on('click', onTap).addTo(layer);
+    };
+    if (z < 5) Object.entries(groupBy(list, 'country')).forEach(([k, v]) => bubble(k, v, () => pickCountry(k)));
+    else if (z < 10) Object.entries(groupBy(list, 'city')).forEach(([k, v]) => bubble(k, v, () => { focus.country = v[0].country; pickCity(k); }));
+    else list.forEach(b => L.marker([b.lat, b.lng], { icon: E.pinIcon(b), title: b.name }).bindPopup(E.popup(b)).addTo(layer));
+  }
+  if (map) map.on('zoomend', () => pins(all.filter(pass)));
+
+  E.load('booths').then(d => { all = d.booths.filter(b => b.continent === cid); draw(); });
+}
+</script>
+</body>
+</html>

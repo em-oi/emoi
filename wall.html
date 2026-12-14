@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo wall · emơi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.wallgrid{columns:5 200px;column-gap:26px}
+.wallgrid figure{break-inside:avoid;margin:0 0 30px;background:#fff;padding:9px 9px 14px;box-shadow:0 6px 16px rgba(60,40,45,.12)}
+.wallgrid img{width:100%;height:auto}
+.wallgrid figcaption{margin-top:10px;font-size:13px;line-height:1.5;color:#47434a}
+.wallgrid .where{display:block;font-weight:600;color:var(--ink)}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="wrap" style="padding-bottom:80px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:16px 0 26px">
+    <div><h1 class="script">The photo wall</h1><p class="lead">Strips shared by people from booths everywhere, with the stories behind them.</p></div>
+    <a class="btn" href="upload.html">Upload your strip</a>
+  </div>
+  <label class="lbl" style="max-width:340px;margin-bottom:28px">Show strips from<select class="field" id="pick"><option value="">Every booth</option></select></label>
+  <div class="wallgrid" id="grid"></div>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/emoi.js"></script>
+<script>
+{
+  const E = Emoi, { esc } = E;
+  E.chrome('wall');
+  Promise.all([E.load('wall'), E.load('booths')]).then(([w, d]) => {
+    const byId = Object.fromEntries(d.booths.map(b => [b.id, b]));
+    const strips = w.strips.filter(s => s.image).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const used = [...new Set(strips.map(s => s.booth))].filter(id => byId[id]);
+    const pick = document.getElementById('pick');
+    pick.innerHTML += used.map(id => `<option value="${esc(id)}">${esc(byId[id].name)}</option>`).join('');
+    pick.value = E.qs('booth') || '';
+    const show = () => {
+      const list = strips.filter(s => !pick.value || s.booth === pick.value);
+      document.getElementById('grid').innerHTML = list.length ? list.map(s => `<figure><img src="${esc(s.image)}" alt="Photo strip" loading="lazy">
+        <figcaption><span class="where">${esc(byId[s.booth]?.name || s.place || '')}</span>${s.note ? esc(s.note) + '<br>' : ''}<span class="small">${esc([s.date, s.credit].filter(Boolean).join(' · '))}</span></figcaption></figure>`).join('')
+        : `<p class="lead">No strips here yet. <a class="textlink" href="upload.html">Share the first one</a></p>`;
+    };
+    pick.addEventListener('change', show); show();
+  });
+}
+</script>
+</body>
+</html>

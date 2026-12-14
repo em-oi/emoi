@@ -1,0 +1,127 @@
+# emơi admin settings.
+# ONE THING TO CHANGE: replace YOUR-GITHUB-USERNAME below with your GitHub username.
+backend:
+  name: github
+  repo: YOUR-GITHUB-USERNAME/emoi
+  branch: main
+
+site_url: /
+media_folder: images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: booths
+    label: Booths
+    files:
+      - name: booths
+        label: All booths
+        file: data/booths.json
+        format: json
+        fields:
+          - name: booths
+            label: Booths
+            label_singular: booth
+            widget: list
+            summary: "{{fields.name}} · {{fields.city}}"
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: id, label: "Web address name (lowercase, dashes, no spaces, e.g. cinema-selfridges)", widget: string, pattern: ['^[a-z0-9-]+$', 'Use lowercase letters, numbers and dashes only'] }
+              - { name: continent, label: Continent, widget: select, options: [{label: North America, value: north-america}, {label: Europe, value: europe}, {label: Asia, value: asia}, {label: Australia, value: australia}] }
+              - { name: country, label: Country, widget: string }
+              - { name: city, label: City, widget: string }
+              - { name: area, label: "Area or neighbourhood", widget: string }
+              - { name: address, label: Address, widget: string }
+              - { name: lat, label: "Latitude (in Google Maps, right-click the spot and copy the first number)", widget: number, value_type: float }
+              - { name: lng, label: "Longitude (the second number)", widget: number, value_type: float }
+              - { name: type, label: Type, widget: select, options: [{label: Analogue, value: analogue}, {label: Digital, value: digital}] }
+              - { name: tone, label: Colour, widget: select, options: [{label: "Black & white", value: bw}, {label: "B&W or sepia", value: sepia}, {label: Colour, value: colour}, {label: Not sure, value: unknown}] }
+              - { name: kind, label: "Booth, store or pop-up", widget: select, options: [{label: Booth, value: booth}, {label: "Photo store (several booths)", value: store}, {label: Pop-up, value: popup}] }
+              - { name: popup_dates, label: "Pop-up dates (only for pop-ups)", widget: string, required: false }
+              - { name: frames, label: Frames per strip, widget: number, value_type: int, required: false }
+              - { name: layout, label: Strip layout, widget: select, options: [{label: One vertical strip, value: strip}, {label: Grid, value: grid}] }
+              - { name: price, label: "Price as shown (e.g. £5)", widget: string, required: false }
+              - { name: price_value, label: "Price as a number, for the price filter (e.g. 5, or 0 if free)", widget: number, value_type: float, required: false }
+              - { name: hours, label: Opening hours, widget: string, required: false }
+              - { name: booking, label: Booking, widget: select, options: [{label: Walk-in only, value: walk-in}, {label: Booking needed, value: booking}, {label: Either, value: both}, {label: Not sure, value: unknown}] }
+              - { name: qr_video, label: QR code video, widget: select, options: ['yes', 'no', 'unknown'] }
+              - { name: props, label: Props, widget: select, options: ['yes', 'no', 'unknown'] }
+              - { name: phone_stand, label: Phone stand, widget: select, options: ['yes', 'no', 'unknown'] }
+              - { name: photo, label: Photo of the booth, widget: image, required: false }
+              - { name: example_strip, label: Example strip from this booth, widget: image, required: false }
+              - { name: notes, label: "How to find it, tips", widget: text, required: false }
+              - { name: last_confirmed, label: "Last confirmed working (e.g. December 2026)", widget: string, required: false }
+
+  - name: featured
+    label: Featured booths
+    files:
+      - name: featured
+        label: Featured on the home page
+        file: data/featured.json
+        format: json
+        fields:
+          - name: featured
+            label: Featured booths (the first three show on the home page)
+            label_singular: featured booth
+            widget: list
+            summary: "{{fields.booth}} · {{fields.badge}}"
+            fields:
+              - { name: booth, label: Booth, widget: relation, collection: booths, file: booths, search_fields: ["booths.*.name"], value_field: "booths.*.id", display_fields: ["booths.*.name"] }
+              - { name: badge, label: Badge, widget: select, options: [Popular, New] }
+              - { name: art, label: "Card pattern (used when the booth has no photo)", widget: select, options: [blush, grey, paper] }
+              - { name: summary, label: Short description for the card, widget: text }
+              - { name: intro, label: Introduction for the story page, widget: text }
+              - name: reasons
+                label: Why it's featured
+                widget: list
+                fields:
+                  - { name: big, label: "Big word or year (e.g. 1928)", widget: string }
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text }
+              - name: specs
+                label: The booth itself (leave a value empty to hide it)
+                widget: list
+                fields:
+                  - { name: label, label: Label, widget: string }
+                  - { name: value, label: Value, widget: string, required: false }
+              - name: highlights
+                label: Highlight strips
+                widget: list
+                fields:
+                  - { name: image, label: Strip photo, widget: image }
+                  - { name: note, label: Note, widget: string, required: false }
+                  - { name: date, label: Date, widget: string, required: false }
+
+  - name: wall
+    label: Photo wall
+    files:
+      - name: wall
+        label: Approved strips
+        file: data/wall.json
+        format: json
+        fields:
+          - name: strips
+            label: Strips (add uploads here once you've checked them)
+            label_singular: strip
+            widget: list
+            summary: "{{fields.date}} · {{fields.booth}}"
+            fields:
+              - { name: image, label: Strip photo, widget: image }
+              - { name: booth, label: Booth, widget: relation, collection: booths, file: booths, search_fields: ["booths.*.name"], value_field: "booths.*.id", display_fields: ["booths.*.name"], required: false }
+              - { name: place, label: "Place name (if the booth isn't listed)", widget: string, required: false }
+              - { name: date, label: "Date taken (e.g. 2026-12-14)", widget: string, required: false }
+              - { name: note, label: Note, widget: text, required: false }
+              - { name: credit, label: Name or Instagram, widget: string, required: false }
+
+  - name: site
+    label: Site settings
+    files:
+      - name: site
+        label: Contact and about
+        file: data/site.json
+        format: json
+        fields:
+          - { name: email, label: Contact email, widget: string }
+          - { name: about, label: About text, widget: text }
+          - { name: instagram, label: Instagram link, widget: string, required: false }
+          - { name: tiktok, label: TikTok link, widget: string, required: false }
+          - { name: pinterest, label: Pinterest link, widget: string, required: false }

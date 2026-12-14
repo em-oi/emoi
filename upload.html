@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share your strip · emơi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.steps{list-style:none;margin:0 0 26px;padding:0;display:flex;gap:10px;flex-wrap:wrap}
+.steps li{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 8px;border-radius:999px;border:1.5px dotted var(--dot);font-size:14px;font-weight:600}
+.steps li b{width:28px;height:28px;border-radius:50%;background:#e6e0de;color:var(--soft);display:flex;align-items:center;justify-content:center;font-size:13px}
+.steps li.on{border-style:solid;border-color:var(--ink);background:var(--card)}.steps li.on b,.steps li.done b{background:var(--ink);color:var(--paper)}
+.cols{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.preview{flex:1 1 380px;max-width:520px;background:var(--blush);border-radius:4px;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px}
+.preview canvas{max-width:100%;max-height:640px;background:#fff;box-shadow:0 12px 28px rgba(60,40,45,.2)}
+.panel{flex:999 1 420px;display:flex;flex-direction:column;gap:16px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;background:var(--card);cursor:pointer;text-align:left}
+.opt:hover{background:var(--blush)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:4px;border:2px dotted var(--rose);background:var(--blush);text-align:left;cursor:pointer}
+.toggle[aria-pressed=false]{background:var(--card);border-color:var(--dot)}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="wrap" style="padding-bottom:72px">
+  <h1 class="script">Share your strip</h1>
+  <p class="lead" style="margin-bottom:22px">Add it to the photo wall in three quick steps. Every strip is checked by emơi before it appears.</p>
+  <ol class="steps" id="steps"><li data-s="1"><b>1</b>Add your strip</li><li data-s="2"><b>2</b>Edit</li><li data-s="3"><b>3</b>Details</li></ol>
+
+  <div class="cols">
+    <section class="preview" aria-label="Preview">
+      <canvas id="cv" width="10" height="10" hidden></canvas>
+      <div id="empty" class="dotted" style="width:190px;height:460px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#5b4f52;border-color:#b8a9ab">Your strip will appear here</div>
+      <p id="pvNote" class="small" style="margin:0;color:#4a3f42"></p>
+    </section>
+
+    <!-- Netlify reads this form when the site is published, so submissions land in your Netlify dashboard -->
+    <form class="panel" id="form" name="strip-upload" method="POST" data-netlify="true" netlify-honeypot="website" enctype="multipart/form-data">
+      <input type="hidden" name="form-name" value="strip-upload">
+      <p hidden><label>Leave this empty <input name="website"></label></p>
+
+      <div id="s1" style="display:flex;flex-direction:column;gap:14px">
+        <h2 class="script" style="font-size:48px">Add your strip</h2>
+        <div class="dotted" style="background:var(--card);padding:20px;display:flex;flex-direction:column;gap:10px">
+          <label for="link" style="font-size:15px;font-weight:600">Paste a link</label>
+          <p style="margin:0;font-size:13px;color:var(--muted)">Got a QR code or download link from the booth? Paste the link to the photo here.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="link" name="link" type="url" class="field" placeholder="https://" style="flex:1 1 240px"><button class="btn" type="button" id="fetchBtn">Fetch</button></div>
+          <p id="linkMsg" class="small" style="margin:0"></p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px">
+          <label class="opt dotted" style="position:relative"><input type="file" accept="image/*" capture="environment" id="cam">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span style="font-size:15px;font-weight:600">Take a photo</span><span style="font-size:13px;color:var(--muted)">Snap your printed strip with your camera</span></label>
+          <label class="opt dotted" style="position:relative"><input type="file" accept="image/*" id="album">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+            <span style="font-size:15px;font-weight:600">Choose from album</span><span style="font-size:13px;color:var(--muted)">Pick a photo or scan you already have</span></label>
+        </div>
+        <p class="small" style="margin:4px 0 0">Tip: lay the strip flat in daylight, with no flash, for the sharpest result.</p>
+      </div>
+
+      <div id="s2" hidden style="display:flex;flex-direction:column;gap:18px">
+        <h2 class="script" style="font-size:48px">Make it shine</h2>
+        <button type="button" class="toggle" id="auto" aria-pressed="true"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:600">Auto-enhance</span><span style="font-size:13px;color:var(--muted)">Evens out the light, deepens blacks and trims the edges</span></span><span id="autoLbl" style="font-size:14px;font-weight:600">On</span></button>
+        <div><p style="margin:0 0 10px;font-size:14px;font-weight:600">Filter</p><div class="chips" id="presets"></div></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 24px">
+          <label class="lbl">Brightness<input type="range" min="-50" max="50" value="0" id="rB"></label>
+          <label class="lbl">Contrast<input type="range" min="-50" max="50" value="0" id="rC"></label>
+          <label class="lbl">Warmth<input type="range" min="-50" max="50" value="0" id="rW"></label>
+          <label class="lbl">Straighten<input type="range" min="-10" max="10" step="0.5" value="0" id="rS"></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn line small" type="button" id="rotL">Rotate left</button><button class="btn line small" type="button" id="rotR">Rotate right</button>
+          <button class="btn line small" type="button" id="reset" style="border-color:transparent">Reset</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;border-top:2px dotted var(--dot);padding-top:18px">
+          <button class="btn line" type="button" data-go="1">Back</button><button class="btn" type="button" data-go="3">Next: add details</button>
+        </div>
+      </div>
+
+      <div id="s3" hidden style="display:flex;flex-direction:column;gap:16px">
+        <h2 class="script" style="font-size:48px">A few details</h2>
+        <label class="lbl">Which booth?<select class="field" name="booth" id="booth"></select></label>
+        <label class="lbl" style="max-width:260px">Date you took it<input class="field" type="date" name="date" id="date"></label>
+        <label class="lbl">Your note<textarea class="field" name="note" id="note" maxlength="200" placeholder="The story behind it, who you were with, what you were celebrating…"></textarea><span class="small" id="count" style="align-self:flex-end">0 / 200</span></label>
+        <label class="lbl">Your name or Instagram (optional)<input class="field" name="credit" maxlength="60"></label>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" name="show_on_wall" value="yes" checked style="width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink)">Show it on the public photo wall</label>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" name="consent" value="yes" required style="width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink)">Everyone in this strip is happy for it to be shared</label>
+        <input type="file" name="strip" id="stripFile" hidden>
+        <p id="sendMsg" class="small" style="margin:0"></p>
+        <div style="display:flex;justify-content:space-between;gap:10px;border-top:2px dotted var(--dot);padding-top:18px">
+          <button class="btn line" type="button" data-go="2">Back</button><button class="btn" type="submit" id="send">Upload strip</button>
+        </div>
+      </div>
+
+      <div id="s4" hidden class="dotted" style="border-color:var(--rose);background:var(--card);padding:36px 32px;display:flex;flex-direction:column;gap:14px">
+        <h2 class="script" style="font-size:56px">Thank you</h2>
+        <p style="margin:0;color:#47434a;line-height:1.6;max-width:460px">Your strip is on its way. Once emơi has checked it, it will appear on the photo wall and on the booth’s page.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="wall.html">See the photo wall</a><a class="btn line" href="upload.html">Share another</a></div>
+      </div>
+    </form>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+
+<script src="js/emoi.js"></script>
+<script>
+{
+  const E = Emoi, $ = id => document.getElementById(id);
+  E.chrome('wall');
+  let step = 1, src = null;
+  const st = { auto: true, preset: 'Original', b: 0, c: 0, w: 0, s: 0, rot: 0 };
+
+  function go(n) {
+    if (n > 1 && !src) return;
+    step = n; [1, 2, 3, 4].forEach(i => $('s' + i).hidden = i !== n);
+    document.querySelectorAll('#steps li').forEach(li => { const s = +li.dataset.s; li.className = s === n ? 'on' : s < n ? 'done' : ''; });
+    $('pvNote').textContent = n === 2 ? (st.auto ? 'Auto-enhanced. Tap Auto-enhance to compare.' : 'Original photo') : n >= 3 ? 'Ready to share' : '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+
+  /* Getting the photo in */
+  function useBlob(blob) {
+    const img = new Image();
+    img.onload = () => { src = img; $('empty').hidden = true; $('cv').hidden = false; draw(); go(2); };
+    img.onerror = () => { $('linkMsg').textContent = 'That file isn’t an image we can open. Try a JPEG or PNG.'; };
+    img.src = URL.createObjectURL(blob);
+  }
+  ['cam', 'album'].forEach(id => $(id).addEventListener('change', e => { const f = e.target.files[0]; if (f) useBlob(f); }));
+  $('fetchBtn').addEventListener('click', async () => {
+    const url = $('link').value.trim(), m = $('linkMsg');
+    if (!/^https?:\/\//.test(url)) { m.textContent = 'Paste the full link, starting with https://'; return; }
+    m.textContent = 'Fetching…';
+    try { const r = await fetch(url); const b = await r.blob(); if (!b.type.startsWith('image/')) throw 0; m.textContent = ''; useBlob(b); }
+    catch (e) { m.textContent = 'This booth’s link won’t let us fetch the photo directly. Open the link, save the photo to your phone, then choose it from your album. We’ll keep the link with your upload.'; }
+  });
+
+  /* Editing. Everything happens on your device, on a copy of the photo. */
+  const P = { Original: null, 'Crisp B&W': 'bw', Soft: 'soft', Warm: 'warm', Blush: 'blush' };
+  $('presets').innerHTML = Object.keys(P).map(n => `<button type="button" class="chip" data-p="${n}" aria-pressed="${n === st.preset}">${n}</button>`).join('');
+  $('presets').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.preset = c.dataset.p;
+    $('presets').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); draw(); });
+  $('auto').addEventListener('click', () => { st.auto = !st.auto; $('auto').setAttribute('aria-pressed', st.auto); $('autoLbl').textContent = st.auto ? 'On' : 'Off'; go(2); draw(); });
+  [['rB', 'b'], ['rC', 'c'], ['rW', 'w'], ['rS', 's']].forEach(([id, k]) => $(id).addEventListener('input', e => { st[k] = +e.target.value; draw(); }));
+  $('rotL').addEventListener('click', () => { st.rot = (st.rot + 270) % 360; draw(); });
+  $('rotR').addEventListener('click', () => { st.rot = (st.rot + 90) % 360; draw(); });
+  $('reset').addEventListener('click', () => { Object.assign(st, { auto: true, preset: 'Original', b: 0, c: 0, w: 0, s: 0, rot: 0 });
+    ['rB', 'rC', 'rW', 'rS'].forEach(id => $(id).value = 0); $('presets').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.p === 'Original'));
+    $('auto').setAttribute('aria-pressed', true); $('autoLbl').textContent = 'On'; draw(); });
+
+  function render(canvas, maxSide) {
+    const turn = st.rot % 180 !== 0, iw = turn ? src.height : src.width, ih = turn ? src.width : src.height;
+    const k = Math.min(1, maxSide / Math.max(iw, ih)), trim = st.auto ? 0.02 : 0;
+    const w = Math.round(iw * k * (1 - 2 * trim)), h = Math.round(ih * k * (1 - 2 * trim));
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const a = st.s * Math.PI / 180, cover = Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)) * Math.max(w / h, h / w);
+    ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(st.rot * Math.PI / 180 + a); ctx.scale(cover, cover);
+    const dw = src.width * k, dh = src.height * k; ctx.drawImage(src, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+    const im = ctx.getImageData(0, 0, w, h), d = im.data;
+    /* Auto-enhance: stretch the darkest and lightest 1% to full black and white */
+    let lo = [0, 0, 0], hi = [255, 255, 255];
+    if (st.auto) {
+      const hist = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)], step = Math.max(4, Math.floor(d.length / 4 / 60000)) * 4;
+      let n = 0; for (let i = 0; i < d.length; i += step) { hist[0][d[i]]++; hist[1][d[i + 1]]++; hist[2][d[i + 2]]++; n++; }
+      const pct = (hh, p) => { let s = 0; for (let v = 0; v < 256; v++) { s += hh[v]; if (s >= n * p) return v; } return 255; };
+      const L = Math.min(pct(hist[0], .01), pct(hist[1], .01), pct(hist[2], .01)), H = Math.max(pct(hist[0], .99), pct(hist[1], .99), pct(hist[2], .99));
+      lo = [L, L, L]; hi = [Math.max(H, L + 40), Math.max(H, L + 40), Math.max(H, L + 40)];
+    }
+    const bri = st.b * 1.4, con = 1 + st.c / 70 + (st.auto ? 0.08 : 0), warm = st.w * 0.6, pr = P[st.preset];
+    for (let i = 0; i < d.length; i += 4) {
+      let r = (d[i] - lo[0]) * 255 / (hi[0] - lo[0]), g = (d[i + 1] - lo[1]) * 255 / (hi[1] - lo[1]), b = (d[i + 2] - lo[2]) * 255 / (hi[2] - lo[2]);
+      if (pr === 'bw') { const y = .3 * r + .59 * g + .11 * b; r = g = b = (y - 128) * 1.25 + 128; }
+      else if (pr === 'soft') { r = (r - 128) * .88 + 138; g = (g - 128) * .88 + 138; b = (b - 128) * .88 + 138; }
+      else if (pr === 'warm') { const y = .3 * r + .59 * g + .11 * b; r = r * .75 + y * .25 + 14; g = g * .75 + y * .22 + 4; b = b * .75 + y * .16 - 10; }
+      else if (pr === 'blush') { r = r + 14; g = g * .97; b = b + 6; }
+      r = (r - 128) * con + 128 + bri + warm; g = (g - 128) * con + 128 + bri; b = (b - 128) * con + 128 + bri - warm;
+      d[i] = r; d[i + 1] = g; d[i + 2] = b;
+    }
+    ctx.putImageData(im, 0, 0);
+  }
+  let raf = 0;
+  const draw = () => { if (!src) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => render($('cv'), 900)); };
+
+  /* Details */
+  E.load('booths').then(d => {
+    const pre = E.qs('booth');
+    $('booth').innerHTML = d.booths.slice().sort((a, b) => (a.city + a.name).localeCompare(b.city + b.name))
+      .map(b => `<option value="${E.esc(b.id)}"${b.id === pre ? ' selected' : ''}>${E.esc(b.name)}, ${E.esc(b.city)}</option>`).join('') + '<option value="not-listed">Not sure / not listed</option>';
+  });
+  const t = new Date(); $('date').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  $('note').addEventListener('input', e => $('count').textContent = e.target.value.length + ' / 200');
+
+  /* Sending: the edited, full-size photo goes to your Netlify dashboard */
+  $('form').addEventListener('submit', e => {
+    e.preventDefault(); if (!src) return;
+    const btn = $('send'), m = $('sendMsg'); btn.disabled = true; m.textContent = 'Uploading…';
+    const full = document.createElement('canvas'); render(full, 2400);
+    full.toBlob(async blob => {
+      const fd = new FormData($('form')); fd.set('strip', blob, 'strip.jpg');
+      try { const r = await fetch('/', { method: 'POST', body: fd }); if (!r.ok) throw 0; go(4); }
+      catch (err) { m.textContent = 'Something went wrong sending your strip. Check your connection and try again.'; btn.disabled = false; }
+    }, 'image/jpeg', 0.9);
+  });
+}
+</script>
+</body>
+</html>

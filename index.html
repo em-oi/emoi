@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>emơi · photobooths around the world</title>
+<meta name="description" content="Find analogue and digital photobooths near you, see what their strips look like, and share your own.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<main>
+<section id="featured" class="wrap" style="padding-top:40px;padding-bottom:88px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:36px">
+    <div><h1 class="script">Featured photobooths</h1>
+      <p class="lead">Popular and newly found booths from around the world. Hover over one to see the details.</p></div>
+    <a href="booths.html" class="textlink">See all booths</a>
+  </div>
+  <div class="feat-grid" id="featGrid"></div>
+</section>
+
+<section id="find" class="wrap" style="padding-bottom:96px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px;align-items:center">
+    <div>
+      <h2 class="script">Find a booth near you</h2>
+      <p class="lead" style="margin-bottom:28px">Search by city or country, or share your location. You'll see every booth nearby as a list or on a map.</p>
+      <form action="booths.html" method="get" style="display:flex;flex-direction:column;gap:12px;max-width:440px">
+        <label for="where" style="font-size:13px;font-weight:600">City or country</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="where" name="q" class="field" type="text" placeholder="e.g. London, Paris, Japan" required style="flex:1 1 220px">
+          <button class="btn" type="submit">Search</button>
+        </div>
+        <a class="btn line small" href="booths.html?near=me" style="align-self:flex-start">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+          Use my location</a>
+      </form>
+    </div>
+    <a href="booths.html?q=London" class="map" aria-label="Open the map" style="display:block;aspect-ratio:5/4;position:relative">
+      <svg viewBox="0 0 500 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-10 250C80 230 130 290 220 260S360 190 520 230" fill="none" stroke="#fbfaf8" stroke-width="20" stroke-linecap="round" opacity=".8"/>
+        <g fill="none" stroke="#b8a9ab" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"><path d="M60-10L140 410"/><path d="M300-10L260 410"/><path d="M-10 120L510 90"/><path d="M-10 340L510 320"/></g>
+        <g fill="#1c1a1b"><circle cx="150" cy="150" r="8"/><circle cx="330" cy="130" r="8"/><circle cx="250" cy="200" r="8"/><circle cx="380" cy="290" r="8"/><circle cx="110" cy="310" r="8"/></g>
+        <circle cx="230" cy="250" r="24" fill="#fbfaf8" opacity=".6"/><circle cx="230" cy="250" r="8" fill="#fbfaf8" stroke="#1c1a1b" stroke-width="2.5"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<section id="continents" class="wrap" style="padding-bottom:104px">
+  <h2 class="script">Browse by continent</h2>
+  <p class="lead" style="margin-bottom:30px">Planning a trip? See every booth we know of, one part of the world at a time.</p>
+  <div id="contGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px"></div>
+</section>
+
+<section id="wall" style="padding:80px 0 88px;background:var(--blush-deep)">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:32px">
+    <div><h2 class="script">The photo wall</h2>
+      <p class="lead" style="color:#4a3f42">Strips shared by people from booths everywhere. Tap the wall to see them all, or add your own.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn line" href="wall.html">See all photos</a><a class="btn" href="upload.html">Upload your strip</a></div>
+  </div>
+  <a href="wall.html" class="marquee" aria-label="Open the photo wall"><div class="track" id="track"></div></a>
+  <p class="wrap small" id="wallNote" style="margin-top:12px;color:#5b4f52"></p>
+</section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="js/emoi.js"></script>
+<script>
+{
+  const { esc, load, chrome, CONTINENTS, label, ornament } = Emoi;
+  chrome('home');
+
+  Promise.all([load('featured'), load('booths')]).then(([f, d]) => {
+    const byId = Object.fromEntries(d.booths.map(b => [b.id, b]));
+    document.getElementById('featGrid').innerHTML = f.featured.map(x => {
+      const b = byId[x.booth]; if (!b) return '';
+      const art = b.photo ? `<img src="${esc(b.photo)}" alt="${esc(b.name)}">` : ornament(x.art);
+      return `<a class="feat" href="featured.html?id=${encodeURIComponent(b.id)}">
+        <div class="art">${art}<span class="badge">${esc(x.badge)}</span></div>
+        <h3>${esc(b.name)}</h3>
+        <p style="margin:2px 4px 0;font-size:14px;color:var(--muted);font-weight:500">${esc(b.city)}, ${esc(b.country)}</p>
+        <p style="margin:8px 4px 0;font-size:14px;color:#47434a">${esc(x.summary)}</p>
+        <div class="more" style="padding:0 4px"><dl class="facts">
+          <dt>Address</dt><dd>${esc(b.address)}</dd>
+          <dt>Hours</dt><dd>${esc(b.hours || 'Not listed yet')}</dd>
+          <dt>Price</dt><dd>${esc(label.price(b))}</dd>
+          <dt>Strip</dt><dd>${esc(label.frames(b))}, ${esc(label.tone(b.tone).toLowerCase())}</dd></dl>
+          <span class="textlink" style="display:inline-block;margin-top:10px;font-size:13px">Why it's featured →</span></div>
+      </a>`;
+    }).join('');
+
+    const count = id => d.booths.filter(b => b.continent === id).length;
+    const cities = id => [...new Set(d.booths.filter(b => b.continent === id).map(b => b.city))].slice(0, 4).join(' · ');
+    document.getElementById('contGrid').innerHTML = Object.entries(CONTINENTS).map(([id, c]) => `
+      <a href="continent.html?c=${id}" class="dotted" style="display:flex;flex-direction:column;gap:6px;padding:26px 24px 24px;background:var(--card);min-height:170px">
+        <span class="script" style="font-size:44px">${c.name}</span>
+        <span style="font-size:14px;color:var(--muted)">${esc(cities(id) || 'Booths coming soon')}</span>
+        <span style="margin-top:auto;font-size:13px;font-weight:600">${count(id) ? count(id) + ' booths →' : 'Explore →'}</span></a>`).join('');
+  });
+
+  /* Photo wall: approved strips from data/wall.json. Drawn samples show until the first real ones arrive. */
+  Promise.all([load('wall'), load('booths')]).then(([w, d]) => {
+    const byId = Object.fromEntries(d.booths.map(b => [b.id, b]));
+    let items = w.strips.filter(s => s.image).map(s => `<figure class="polaroid"><img src="${esc(s.image)}" alt="Photo strip${byId[s.booth] ? ' from ' + esc(byId[s.booth].name) : ''}" loading="lazy"><figcaption>${esc(byId[s.booth]?.name || s.place || '')}</figcaption></figure>`);
+    if (!items.length) {
+      const sample = d.booths.slice(0, 8);
+      items = sample.map((b, i) => `<figure class="polaroid" style="transform:rotate(${[-2, 1.5, -1, 2][i % 4]}deg)">${Emoi.strip({ ...b, frames: 4, layout: 'strip' }, 'big').replace('width:132px', 'width:100%').replace(';transform:rotate(-2deg)', '').replace('box-shadow:0 4px 12px rgba(60,40,45,.16)', '').replace('padding:9px 9px 30px', 'padding:0')}<figcaption>${esc(b.name)}</figcaption></figure>`);
+      document.getElementById('wallNote').textContent = 'Sample strips shown. Uploaded photos will appear here once approved.';
+    }
+    document.getElementById('track').innerHTML = items.join('') + items.join('');
+  });
+}
+</script>
+</body>
+</html>

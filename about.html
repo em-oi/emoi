@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · emơi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="wrap" style="padding-bottom:80px;max-width:820px">
+  <h1 class="script" style="margin-top:16px">About emơi</h1>
+  <p id="about" style="font-size:19px;line-height:1.65;color:#2f2b2d;margin:14px 0 40px"></p>
+
+  <section id="submit" style="margin-bottom:44px">
+    <h2 class="script">Know a booth we’re missing?</h2>
+    <p class="lead" style="margin-bottom:18px">Tell us where it is and we’ll add it to the map.</p>
+    <form name="booth-suggestion" method="POST" data-netlify="true" netlify-honeypot="website" action="about.html?sent=1#submit" style="display:flex;flex-direction:column;gap:14px">
+      <input type="hidden" name="form-name" value="booth-suggestion">
+      <p hidden><label>Leave this empty <input name="website"></label></p>
+      <label class="lbl">Booth or venue name<input class="field" name="name" required></label>
+      <label class="lbl">Address or area<input class="field" name="address" required></label>
+      <label class="lbl">Anything else? (price, analogue or digital, colour)<textarea class="field" name="details"></textarea></label>
+      <button class="btn" type="submit" style="align-self:flex-start">Send suggestion</button>
+      <p id="sent" class="small" hidden>Thank you! We’ll take a look.</p>
+    </form>
+  </section>
+
+  <section id="faq" style="margin-bottom:44px">
+    <h2 class="script">Questions</h2>
+    <details class="dotted" style="background:var(--card);padding:16px 18px;margin-top:14px"><summary style="font-weight:600;cursor:pointer">What’s the difference between analogue and digital booths?</summary><p style="margin:10px 0 0;color:#47434a">Analogue booths develop real photographic paper with chemicals inside the machine, so each strip is one of a kind. Digital booths print from a digital camera and often give you a QR code to download the photos and a video.</p></details>
+    <details class="dotted" style="background:var(--card);padding:16px 18px;margin-top:10px"><summary style="font-weight:600;cursor:pointer">Are the prices and opening hours up to date?</summary><p style="margin:10px 0 0;color:#47434a">We check them as often as we can, but booths move, break and change prices. Each booth page shows when it was last confirmed working.</p></details>
+    <details class="dotted" style="background:var(--card);padding:16px 18px;margin-top:10px"><summary style="font-weight:600;cursor:pointer">Why isn’t my strip on the wall yet?</summary><p style="margin:10px 0 0;color:#47434a">Every upload is checked before it goes live, which can take a few days.</p></details>
+  </section>
+
+  <section id="contact">
+    <h2 class="script">Say hello</h2>
+    <p class="lead" id="email"></p>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/emoi.js"></script>
+<script>
+{
+  Emoi.chrome('about');
+  Emoi.load('site').then(s => { document.getElementById('about').textContent = s.about; document.getElementById('email').textContent = s.email; });
+  if (Emoi.qs('sent')) document.getElementById('sent').hidden = false;
+}
+</script>
+</body>
+</html>

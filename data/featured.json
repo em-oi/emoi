@@ -1,0 +1,96 @@
+{
+ "featured": [
+  {
+   "booth": "the-cinema-at-selfridges",
+   "badge": "Popular",
+   "art": "blush",
+   "summary": "A black-and-white analogue booth hidden in the cinema's cocktail lounge, past the bar and up a few stairs.",
+   "intro": "The UK's photobooth story started in this building. Today a black-and-white analogue booth hides in the cinema's cocktail lounge, and booth lovers queue for its moody, sharp-edged strips.",
+   "reasons": [
+    {
+     "big": "1928",
+     "title": "Where it began in the UK",
+     "text": "Britain's first photobooth opened at Selfridges in 1928, three years after the very first booth appeared on Broadway, and it was an instant hit."
+    },
+    {
+     "big": "Darkroom",
+     "title": "A real chemical process",
+     "text": "Your four pictures are developed inside the machine, so every strip is a one-off with no digital copy."
+    },
+    {
+     "big": "Hidden",
+     "title": "A secret setting",
+     "text": "You find it on the lower ground floor, past the cinema bar and up a short flight of stairs, in a small cocktail lounge."
+    },
+    {
+     "big": "2023",
+     "title": "Loved by booth fans",
+     "text": "The Cinema hosted screenings for the International Photobooth Convention in London in 2023."
+    }
+   ],
+   "specs": [
+    {
+     "label": "Booth model",
+     "value": ""
+    },
+    {
+     "label": "Camera and flash",
+     "value": ""
+    },
+    {
+     "label": "Backdrop",
+     "value": ""
+    },
+    {
+     "label": "Look",
+     "value": "Black & white, sharp contrast"
+    },
+    {
+     "label": "Developing time",
+     "value": ""
+    }
+   ],
+   "highlights": []
+  },
+  {
+   "booth": "autophoto-new-york",
+   "badge": "New",
+   "art": "grey",
+   "summary": "New York's first photobooth museum, on the Lower East Side, full of restored chemical booths you can use.",
+   "intro": "A museum dedicated to vintage chemical photobooths, where you can still step inside and take a strip.",
+   "reasons": [
+    {
+     "big": "2025",
+     "title": "A brand-new museum",
+     "text": "New York's first dedicated photobooth museum opened on the Lower East Side in 2025."
+    },
+    {
+     "big": "Restored",
+     "title": "Booths brought back to life",
+     "text": "The team has been restoring and running analogue booths that use traditional wet chemical processes since 2009."
+    }
+   ],
+   "specs": [
+    {
+     "label": "Booth models",
+     "value": ""
+    },
+    {
+     "label": "Look",
+     "value": "Analogue chemical prints"
+    }
+   ],
+   "highlights": []
+  },
+  {
+   "booth": "photo-booth-museum-los-angeles",
+   "badge": "Popular",
+   "art": "paper",
+   "summary": "A whole room of vintage booths on Sunset Boulevard, each one restored and still taking strips.",
+   "intro": "A room full of vintage booths on Sunset Boulevard.",
+   "reasons": [],
+   "specs": [],
+   "highlights": []
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booth · emơi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:32px;align-items:start}
+.photo{aspect-ratio:4/5;background:#e6dfdc;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.factgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:36px}
+.fact{background:var(--card);border-radius:4px;padding:18px 20px;border:2px dotted var(--dot)}
+.fact.yes{border-color:var(--rose)}
+.fact p{margin:0}.fact .k{font-size:13px;color:var(--soft)}.fact .v{margin-top:4px;font-size:17px;font-weight:600}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="wrap" id="main" style="padding-bottom:80px"><p class="small">Loading…</p></main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/emoi.js"></script>
+<script>
+{
+  const E = Emoi, { esc } = E, L_ = E.label;
+  E.chrome('find');
+  Promise.all([E.load('booths'), E.load('wall')]).then(([d, w]) => {
+    const b = d.booths.find(x => x.id === E.qs('id'));
+    const main = document.getElementById('main');
+    if (!b) { main.innerHTML = '<h1 class="script">Booth not found</h1><p class="lead">It may have moved. <a class="textlink" href="booths.html">Find another booth</a></p>'; return; }
+    document.title = b.name + ' · emơi';
+    const dir = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name + ', ' + b.address)}`;
+    const facts = [
+      ['Price', L_.price(b), b.price_value === 0],
+      ['Opening hours', b.hours || 'Not listed yet'],
+      ['Booking', L_.booking(b.booking), b.booking === 'walk-in'],
+      ['QR video', L_.yn(b.qr_video), b.qr_video === 'yes'],
+      ['Phone stand', L_.yn(b.phone_stand), b.phone_stand === 'yes'],
+      ['Props', L_.yn(b.props), b.props === 'yes'],
+      ['Type', L_.type(b.type) + ' · ' + L_.kind(b.kind)],
+      ['Last confirmed working', b.last_confirmed || 'Not confirmed yet']
+    ];
+    const strips = w.strips.filter(s => s.booth === b.id && s.image);
+    main.innerHTML = `
+      <a href="javascript:history.back()" style="font-size:14px;font-weight:600">← Back</a>
+      <div style="margin:18px 0 26px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
+        <div><h1 class="script">${esc(b.name)}</h1><p class="lead">${esc(b.area)}, ${esc(b.city)}${b.kind === 'popup' && b.popup_dates ? ' · Pop-up, ' + esc(b.popup_dates) : ''}</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${dir}" rel="noopener">Get directions</a><a class="btn line" href="upload.html?booth=${encodeURIComponent(b.id)}">Share your strip from here</a></div>
+      </div>
+      <div class="two">
+        <div class="photo">${b.photo ? `<img src="${esc(b.photo)}" alt="${esc(b.name)}">` : 'Photo coming soon'}</div>
+        <section style="background:var(--blush);border-radius:4px;padding:28px;display:flex;gap:26px;align-items:center;flex-wrap:wrap" aria-label="What the strip looks like">
+          ${E.exampleStrip(b, 'big')}
+          <div style="flex:1 1 200px">
+            <h2 class="script" style="font-size:42px;margin-bottom:12px">Your strip</h2>
+            <dl class="facts" style="border:0;padding:0;margin:0;font-size:14px;grid-template-columns:74px minmax(0,1fr)">
+              <dt>Frames</dt><dd style="font-weight:600">${b.frames || 'Not confirmed'}</dd>
+              <dt>Colour</dt><dd style="font-weight:600">${esc(L_.tone(b.tone))}</dd>
+              <dt>Format</dt><dd style="font-weight:600">${b.layout === 'grid' ? 'Grid of frames' : 'One vertical strip'}</dd>
+              <dt>Process</dt><dd style="font-weight:600">${b.type === 'digital' ? 'Digital print' : 'Analogue, developed in the machine'}</dd>
+            </dl>
+            <p class="small" style="margin:14px 0 0;color:#5b4f52">${b.example_strip ? 'A real strip from this booth.' : 'Illustration of the format.'}</p>
+          </div>
+        </section>
+      </div>
+      <section class="factgrid" aria-label="Details">${facts.map(([k, v, y]) => `<div class="fact${y ? ' yes' : ''}"><p class="k">${k}</p><p class="v">${esc(v)}</p></div>`).join('')}</section>
+      <section style="margin-top:44px" class="two">
+        <div><h2 class="script">Finding it</h2>
+          ${b.notes ? `<p style="margin:8px 0 0;font-size:16px;line-height:1.6;color:#47434a;max-width:460px">${esc(b.notes)}</p>` : ''}
+          <p style="margin:14px 0 0;font-weight:600">${esc(b.address)}</p></div>
+        <div id="miniMap" class="map" style="height:300px"></div>
+      </section>
+      <section style="margin-top:44px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px">
+          <h2 class="script">Strips taken here</h2><a class="textlink" href="wall.html?booth=${encodeURIComponent(b.id)}">See all on the photo wall</a></div>
+        <div style="display:flex;gap:22px;flex-wrap:wrap">${strips.length ? strips.slice(0, 8).map(s => `<figure class="polaroid" style="width:120px"><img src="${esc(s.image)}" alt="Strip taken at ${esc(b.name)}" loading="lazy">${s.date ? `<figcaption>${esc(s.date)}</figcaption>` : ''}</figure>`).join('')
+          : `<p class="lead">No strips from here yet. <a class="textlink" href="upload.html?booth=${encodeURIComponent(b.id)}">Be the first to share one</a></p>`}</div>
+      </section>`;
+    if (window.L) { const m = E.baseMap('miniMap', { scrollWheelZoom: false }); m.setView([b.lat, b.lng], 16); L.marker([b.lat, b.lng], { icon: E.pinIcon(b) }).addTo(m); }
+  });
+}
+</script>
+</body>
+</html>
