@@ -36,3 +36,5 @@ A guide to photobooths around the world.
 - **Add a booth:** Admin → Booths → Add booth. For the map pin, right-click the spot in Google Maps and copy the two numbers.
 - **Approve an uploaded strip:** download it from Netlify → Forms → strip-upload, then add it in Admin → Photo wall.
 - **Change the featured booths:** Admin → Featured booths. The first three show on the home page.
+
+Live at em-oi.netlify.app.
