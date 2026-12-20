@@ -36,13 +36,16 @@
     document.title = b.name + ' · emơi';
     const dir = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name + ', ' + b.address)}`;
     const facts = [
+      ['Access', L_.access(b.access), b.access === 'free', L_.accessNote(b.access)],
       ['Price', L_.price(b), b.price_value === 0],
+      ['Payment', L_.payment(b.payment)],
+      ['Strips per session', L_.strips(b)],
       ['Opening hours', b.hours || 'Not listed yet'],
       ['Booking', L_.booking(b.booking), b.booking === 'walk-in'],
-      ['QR video', L_.yn(b.qr_video), b.qr_video === 'yes'],
+      ['QR code for digital copies', L_.yn(b.qr_video), b.qr_video === 'yes'],
       ['Phone stand', L_.yn(b.phone_stand), b.phone_stand === 'yes'],
       ['Props', L_.yn(b.props), b.props === 'yes'],
-      ['Type', L_.type(b.type) + ' · ' + L_.kind(b.kind)],
+      ['Type', (b.type !== 'unknown' ? L_.type(b.type) + ' · ' : '') + L_.kind(b.kind)],
       ['Last confirmed working', b.last_confirmed || 'Not confirmed yet']
     ];
     const strips = w.strips.filter(s => s.booth === b.id && s.image);
@@ -59,16 +62,16 @@
           <div style="flex:1 1 200px">
             <h2 class="script" style="font-size:42px;margin-bottom:12px">Your strip</h2>
             <dl class="facts" style="border:0;padding:0;margin:0;font-size:14px;grid-template-columns:74px minmax(0,1fr)">
-              <dt>Frames</dt><dd style="font-weight:600">${b.frames || 'Not confirmed'}</dd>
+              <dt>Frames</dt><dd style="font-weight:600">${b.frames || (b.frames_note === 'Various' ? 'Various' : 'Not confirmed')}</dd>
               <dt>Colour</dt><dd style="font-weight:600">${esc(L_.tone(b.tone))}</dd>
-              <dt>Format</dt><dd style="font-weight:600">${b.layout === 'grid' ? 'Grid of frames' : 'One vertical strip'}</dd>
-              <dt>Process</dt><dd style="font-weight:600">${b.type === 'digital' ? 'Digital print' : 'Analogue, developed in the machine'}</dd>
+              <dt>Format</dt><dd style="font-weight:600">${esc(L_.layout(b.layout))}</dd>
+              <dt>Process</dt><dd style="font-weight:600">${b.type === 'digital' ? 'Digital print' : b.type === 'analogue' ? 'Analogue, developed in the machine' : 'Not confirmed'}</dd>
             </dl>
             <p class="small" style="margin:14px 0 0;color:#5b4f52">${b.example_strip ? 'A real strip from this booth.' : 'Illustration of the format.'}</p>
           </div>
         </section>
       </div>
-      <section class="factgrid" aria-label="Details">${facts.map(([k, v, y]) => `<div class="fact${y ? ' yes' : ''}"><p class="k">${k}</p><p class="v">${esc(v)}</p></div>`).join('')}</section>
+      <section class="factgrid" aria-label="Details">${facts.map(([k, v, y, n]) => `<div class="fact${y ? ' yes' : ''}"><p class="k">${k}</p><p class="v">${esc(v)}</p>${n ? `<p class="small" style="margin:4px 0 0;color:#5b4f52">${esc(n)}</p>` : ''}</div>`).join('')}</section>
       <section style="margin-top:44px" class="two">
         <div><h2 class="script">Finding it</h2>
           ${b.notes ? `<p style="margin:8px 0 0;font-size:16px;line-height:1.6;color:#47434a;max-width:460px">${esc(b.notes)}</p>` : ''}

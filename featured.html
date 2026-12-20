@@ -36,7 +36,7 @@
     if (!x || !b) { main.innerHTML = '<div class="wrap"><h1 class="script">Story not found</h1><p class="lead"><a class="textlink" href="index.html#featured">Back to featured booths</a></p></div>'; return; }
     document.title = b.name + ' · emơi';
     const specs = x.specs.filter(s => s.value);
-    const base = [['Strip', E.label.frames(b) + (b.layout === 'grid' ? ', grid' : ', one vertical strip')], ['Price', E.label.price(b)]];
+    const base = [['Strip', E.label.frames(b) + ', ' + E.label.layout(b.layout).toLowerCase()], ['Price', E.label.price(b)], ['Access', E.label.access(b.access)]];
     main.innerHTML = `
       <div class="wrap"><a href="index.html#featured" style="font-size:14px;font-weight:600">← Featured booths</a></div>
       <header class="wrap hero">
@@ -62,7 +62,7 @@
         <div class="hl">${x.highlights.map(h => `<figure><img src="${esc(h.image)}" alt="Strip from ${esc(b.name)}" loading="lazy"><figcaption>${esc([h.note, h.date].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>
       </section>` : ''}
       <section class="wrap" style="padding-bottom:88px"><div class="dotted" style="border-color:var(--rose);background:var(--card);padding:30px 32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
-        <div><h2 class="script" style="font-size:48px">Plan your visit</h2><p style="margin:6px 0 0;color:#47434a">${esc([b.price, b.booking === 'walk-in' ? 'walk-in' : '', b.address].filter(Boolean).join(' · '))}</p></div>
+        <div><h2 class="script" style="font-size:48px">Plan your visit</h2><p style="margin:6px 0 0;color:#47434a">${esc([b.price, b.payment && b.payment !== 'unknown' ? E.label.payment(b.payment).toLowerCase() : '', b.booking === 'walk-in' ? 'walk-in' : '', b.address].filter(Boolean).join(' · '))}</p></div>
         <a class="btn" href="booth.html?id=${encodeURIComponent(b.id)}">All booth details</a></div></section>`;
   });
 }

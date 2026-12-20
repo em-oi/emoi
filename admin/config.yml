@@ -1,5 +1,5 @@
 # emơi admin settings.
-# ONE THING TO CHANGE: replace YOUR-GITHUB-USERNAME below with your GitHub username.
+# Connected to the GitHub repository em-oi/emoi.
 backend:
   name: github
   repo: em-oi/emoi
@@ -12,6 +12,7 @@ public_folder: /images/uploads
 collections:
   - name: booths
     label: Booths
+    description: "Booth details now live in your emơi booth spreadsheet. Use this page only to check a booth or add its photos: other changes made here are replaced the next time the spreadsheet is imported."
     files:
       - name: booths
         label: All booths
@@ -35,21 +36,27 @@ collections:
               - { name: lng, label: "Longitude (the second number)", widget: number, value_type: float }
               - { name: type, label: Type, widget: select, options: [{label: Analogue, value: analogue}, {label: Digital, value: digital}] }
               - { name: tone, label: Colour, widget: select, options: [{label: "Black & white", value: bw}, {label: "B&W or sepia", value: sepia}, {label: Colour, value: colour}, {label: Not sure, value: unknown}] }
-              - { name: kind, label: "Booth, store or pop-up", widget: select, options: [{label: Booth, value: booth}, {label: "Photo store (several booths)", value: store}, {label: Pop-up, value: popup}] }
+              - { name: kind, label: "Booth, store, studio or pop-up", widget: select, options: [{label: Booth, value: booth}, {label: "Photo store (several booths)", value: store}, {label: Studio, value: studio}, {label: Pop-up, value: popup}] }
+              - { name: access, label: Access, widget: select, options: [{label: "Free access (shop, market, museum, hotel, public space)", value: free}, {label: "Private access (bar, club, games venue, paid venue)", value: private}, {label: Not sure, value: unknown}] }
               - { name: popup_dates, label: "Pop-up dates (only for pop-ups)", widget: string, required: false }
               - { name: frames, label: Frames per strip, widget: number, value_type: int, required: false }
-              - { name: layout, label: Strip layout, widget: select, options: [{label: One vertical strip, value: strip}, {label: Grid, value: grid}] }
+              - { name: frames_note, label: "Frames note (e.g. Various)", widget: string, required: false }
+              - { name: layout, label: Strip layout, widget: select, options: [{label: Vertical, value: vertical}, {label: Horizontal, value: horizontal}, {label: Various, value: various}, {label: Not sure, value: unknown}] }
+              - { name: strips, label: Strips per session, widget: number, value_type: int, required: false }
               - { name: price, label: "Price as shown (e.g. £5)", widget: string, required: false }
-              - { name: price_value, label: "Price as a number, for the price filter (e.g. 5, or 0 if free)", widget: number, value_type: float, required: false }
+              - { name: price_value, label: "Price as a number (e.g. 5, or 0 if free)", widget: number, value_type: float, required: false }
+              - { name: currency, label: "Currency sign (e.g. £, A$)", widget: string, required: false }
+              - { name: payment, label: Payment, widget: select, required: false, options: [{label: Card only, value: card}, {label: Cash only, value: cash}, {label: Card and cash, value: both}, {label: Not sure, value: unknown}] }
               - { name: hours, label: Opening hours, widget: string, required: false }
               - { name: booking, label: Booking, widget: select, options: [{label: Walk-in only, value: walk-in}, {label: Booking needed, value: booking}, {label: Either, value: both}, {label: Not sure, value: unknown}] }
-              - { name: qr_video, label: QR code video, widget: select, options: ['yes', 'no', 'unknown'] }
+              - { name: qr_video, label: QR code for digital copies, widget: select, options: ['yes', 'no', 'unknown'] }
               - { name: props, label: Props, widget: select, options: ['yes', 'no', 'unknown'] }
               - { name: phone_stand, label: Phone stand, widget: select, options: ['yes', 'no', 'unknown'] }
               - { name: photo, label: Photo of the booth, widget: image, required: false }
               - { name: example_strip, label: Example strip from this booth, widget: image, required: false }
               - { name: notes, label: "How to find it, tips", widget: text, required: false }
               - { name: last_confirmed, label: "Last confirmed working (e.g. December 2026)", widget: string, required: false }
+              - { name: source, label: "Where the details came from (link)", widget: string, required: false }
 
   - name: featured
     label: Featured booths

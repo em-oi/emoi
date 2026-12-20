@@ -99,7 +99,7 @@
       <a href="continent.html?c=${id}" class="dotted" style="display:flex;flex-direction:column;gap:6px;padding:26px 24px 24px;background:var(--card);min-height:170px">
         <span class="script" style="font-size:44px">${c.name}</span>
         <span style="font-size:14px;color:var(--muted)">${esc(cities(id) || 'Booths coming soon')}</span>
-        <span style="margin-top:auto;font-size:13px;font-weight:600">${count(id) ? count(id) + ' booths →' : 'Explore →'}</span></a>`).join('');
+        <span style="margin-top:auto;font-size:13px;font-weight:600">${count(id) ? count(id) + ' booths →' : 'Coming soon'}</span></a>`).join('');
   });
 
   /* Photo wall: approved strips from data/wall.json. Drawn samples show until the first real ones arrive. */

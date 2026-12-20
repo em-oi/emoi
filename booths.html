@@ -60,9 +60,14 @@
   let booths = [], centre = null, area = null, markers = null, map = null;
 
   /* Filters */
-  const F = [['Analogue', b => b.type === 'analogue'], ['Digital', b => b.type === 'digital'], ['Black & white', b => b.tone === 'bw' || b.tone === 'sepia'],
-    ['Colour', b => b.tone === 'colour'], ['Under £5', b => b.price_value != null && b.price_value <= 5], ['Walk-in', b => b.booking === 'walk-in' || b.booking === 'both'],
-    ['QR video', b => b.qr_video === 'yes'], ['Props', b => b.props === 'yes'], ['Stores', b => b.kind === 'store'], ['Pop-ups', b => b.kind === 'popup']];
+  /* Each filter: label, family, test. Filters in the same family are "either", different families are "and". */
+  const F = [['Analogue', 'type', b => b.type === 'analogue'], ['Digital', 'type', b => b.type === 'digital'],
+    ['Black & white', 'tone', b => b.tone === 'bw' || b.tone === 'sepia'], ['Colour', 'tone', b => b.tone === 'colour'],
+    ['Free access', 'access', b => b.access === 'free'], ['Private access', 'access', b => b.access === 'private'],
+    ['Takes card', 'pay', b => b.payment === 'card' || b.payment === 'both'], ['Takes cash', 'pay', b => b.payment === 'cash' || b.payment === 'both'],
+    ['Walk-in', 'walk', b => b.booking === 'walk-in' || b.booking === 'both'],
+    ['QR', 'qr', b => b.qr_video === 'yes'], ['Props', 'props', b => b.props === 'yes'],
+    ['Booths', 'kind', b => b.kind === 'booth'], ['Stores', 'kind', b => b.kind === 'store'], ['Studios', 'kind', b => b.kind === 'studio'], ['Pop-ups', 'kind', b => b.kind === 'popup']];
   const on = new Set();
   const fEl = document.getElementById('filters');
   fEl.innerHTML = F.map(([n], i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${n}</button>`).join('');
@@ -89,9 +94,7 @@
     else list = list.filter(b => b.d < 40);
     let note = '';
     if (!list.length) { list = booths.map(b => ({ ...b, d: E.km(centre, b) })).sort((a, b) => a.d - b.d).slice(0, 10); note = `No booths listed near ${centre.label} yet, so here are the closest ones we know.`; }
-    /* Filters in the same family (type, tone, kind) are "either", different families are "and" */
-    const fam = { 0: 'type', 1: 'type', 2: 'tone', 3: 'tone', 8: 'kind', 9: 'kind' };
-    const byFam = {}; [...on].forEach(i => { const k = fam[i] ?? 'f' + i; (byFam[k] ||= []).push(F[i][1]); });
+    const byFam = {}; [...on].forEach(i => (byFam[F[i][1]] ||= []).push(F[i][2]));
     list = list.filter(b => Object.values(byFam).every(fs => fs.some(f => f(b)))).sort((a, b) => a.d - b.d);
     document.getElementById('title').textContent = `${list.length} ${list.length === 1 ? 'booth' : 'booths'} near ${centre.label}`;
     document.getElementById('sortNote').textContent = 'Sorted by distance';
@@ -103,7 +106,7 @@
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${esc(b.name)}</h3><span style="font-size:15px;font-weight:600;white-space:nowrap">${esc(b.price || '')}</span></div>
         <p style="margin:0;font-size:13px;color:var(--muted)">${E.fmtKm(b.d)} · ${esc(b.address)}</p>
         <p style="margin:0;font-size:13px;font-weight:600">${esc(E.format(b))}${b.kind !== 'booth' ? ' · ' + E.label.kind(b.kind) : ''}</p>
-        ${b.hours ? `<p style="margin:0;font-size:13px;color:var(--muted)">Open ${esc(b.hours)}</p>` : ''}
+        ${b.hours && b.hours.length <= 90 ? `<p style="margin:0;font-size:13px;color:var(--muted)">Open ${esc(b.hours)}</p>` : ''}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${E.tags(b)}</div>
       </div></a>`).join('') : '<p class="dotted" style="padding:28px;text-align:center;color:var(--muted)">No booths match those filters. Try turning one off.</p>';
     if (map) {

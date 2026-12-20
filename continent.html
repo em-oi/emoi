@@ -54,7 +54,8 @@ aside{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:14px
   const cid = E.CONTINENTS[E.qs('c')] ? E.qs('c') : 'europe', C = E.CONTINENTS[cid];
   document.title = C.name + ' · emơi';
   const F = [['Analogue', 'type', b => b.type === 'analogue'], ['Digital', 'type', b => b.type === 'digital'], ['Black & white', 'tone', b => b.tone === 'bw' || b.tone === 'sepia'],
-    ['Colour', 'tone', b => b.tone === 'colour'], ['Booths', 'kind', b => b.kind === 'booth'], ['Stores', 'kind', b => b.kind === 'store'], ['Pop-ups', 'kind', b => b.kind === 'popup']];
+    ['Colour', 'tone', b => b.tone === 'colour'], ['Free access', 'access', b => b.access === 'free'], ['Private access', 'access', b => b.access === 'private'],
+    ['Booths', 'kind', b => b.kind === 'booth'], ['Stores', 'kind', b => b.kind === 'store'], ['Studios', 'kind', b => b.kind === 'studio'], ['Pop-ups', 'kind', b => b.kind === 'popup']];
   const on = new Set();
   const fEl = document.getElementById('filters');
   fEl.innerHTML = F.map(([n], i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${n}</button>`).join('');

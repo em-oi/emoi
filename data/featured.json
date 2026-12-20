@@ -53,43 +53,91 @@
    "highlights": []
   },
   {
-   "booth": "autophoto-new-york",
-   "badge": "New",
+   "booth": "flinders-street-photobooth",
+   "badge": "Popular",
    "art": "grey",
-   "summary": "New York's first photobooth museum, on the Lower East Side, full of restored chemical booths you can use.",
-   "intro": "A museum dedicated to vintage chemical photobooths, where you can still step inside and take a strip.",
+   "summary": "Melbourne's most famous photobooth, at Flinders Street Station since the 1970s. Coins only, three black-and-white frames.",
+   "intro": "Alan Adler set up a photobooth at Flinders Street Station in 1974 and kept Melbourne's booths running for nearly fifty years. Today Metro Auto Photo looks after his booth, still developing every strip with real chemicals inside the machine.",
    "reasons": [
     {
-     "big": "2025",
-     "title": "A brand-new museum",
-     "text": "New York's first dedicated photobooth museum opened on the Lower East Side in 2025."
+     "big": "1974",
+     "title": "A Melbourne landmark",
+     "text": "Alan Adler, known as the most photographed man in Australia, set up a booth at Flinders Street Station in 1974."
     },
     {
-     "big": "Restored",
-     "title": "Booths brought back to life",
-     "text": "The team has been restoring and running analogue booths that use traditional wet chemical processes since 2009."
+     "big": "Coins",
+     "title": "Old-school to the end",
+     "text": "It's the one Metro Auto Photo booth that still takes only $1 and $2 coins, so bring A$8 in change."
+    },
+    {
+     "big": "3",
+     "title": "Three frames, not four",
+     "text": "A Model 17 from 1970 that gives you three black-and-white pictures per strip."
+    },
+    {
+     "big": "24/7",
+     "title": "Open whenever you are",
+     "text": "It sits in the station next to Boost Juice and runs all day and night."
     }
    ],
    "specs": [
     {
-     "label": "Booth models",
-     "value": ""
+     "label": "Booth model",
+     "value": "Model 17 (1970)"
     },
     {
      "label": "Look",
-     "value": "Analogue chemical prints"
+     "value": "Black & white, developed in the machine"
+    },
+    {
+     "label": "Developing time",
+     "value": "About 3.5 to 4 minutes"
+    },
+    {
+     "label": "Run by",
+     "value": "Metro Auto Photo"
     }
    ],
    "highlights": []
   },
   {
-   "booth": "photo-booth-museum-los-angeles",
+   "booth": "the-hoxton-shoreditch",
    "badge": "Popular",
    "art": "paper",
-   "summary": "A whole room of vintage booths on Sunset Boulevard, each one restored and still taking strips.",
-   "intro": "A room full of vintage booths on Sunset Boulevard.",
-   "reasons": [],
-   "specs": [],
+   "summary": "Autofoto's longest-running booth in London, a 70s-style analogue machine in The Hoxton's Shoreditch hotel, open to everyone.",
+   "intro": "Autofoto, the London collective that rescues and restores vintage photobooths, has kept a booth at The Hoxton in Shoreditch since 2012. It's the longest-running machine in their London network, and you don't need to be a hotel guest to use it.",
+   "reasons": [
+    {
+     "big": "2012",
+     "title": "Autofoto's longest-running booth",
+     "text": "The booth has been at The Hoxton since 2012, making it Autofoto's longest-running machine in London."
+    },
+    {
+     "big": "Analogue",
+     "title": "Real chemical strips",
+     "text": "Your four black-and-white pictures are developed inside the machine, so each strip is a one-off."
+    },
+    {
+     "big": "Free",
+     "title": "Open to everyone",
+     "text": "It's in the hotel, so anyone can walk in and use it, whether or not you're staying."
+    },
+    {
+     "big": "24h",
+     "title": "Day or night",
+     "text": "The hotel is open around the clock, so the booth is too."
+    }
+   ],
+   "specs": [
+    {
+     "label": "Look",
+     "value": "Black & white, developed in the machine"
+    },
+    {
+     "label": "Run by",
+     "value": "Autofoto"
+    }
+   ],
    "highlights": []
   }
  ]

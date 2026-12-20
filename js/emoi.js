@@ -48,31 +48,39 @@ window.Emoi = (() => {
   const fmtKm = d => d < 1 ? Math.round(d * 100) * 10 + ' m' : d < 100 ? d.toFixed(1) + ' km' : Math.round(d) + ' km';
 
   const label = {
-    type: t => t === 'digital' ? 'Digital' : 'Analogue',
+    type: t => t === 'digital' ? 'Digital' : t === 'analogue' ? 'Analogue' : 'Type not confirmed',
     tone: t => ({ bw: 'Black & white', sepia: 'B&W or sepia', colour: 'Colour' }[t] || 'Tone not confirmed'),
-    kind: k => ({ store: 'Photo store', popup: 'Pop-up', booth: 'Booth' }[k] || 'Booth'),
+    kind: k => ({ store: 'Photo store', popup: 'Pop-up', booth: 'Booth', studio: 'Studio' }[k] || 'Booth'),
+    access: v => ({ free: 'Free access', private: 'Private access' }[v] || 'Access not confirmed'),
+    accessNote: v => ({ free: 'Open to everyone: a shop, market, museum, hotel or public space', private: 'Inside a bar, club, games venue or paid venue, so you may need a ticket, a drink or to be 18+' }[v] || ''),
+    layout: v => ({ vertical: 'One vertical strip', horizontal: 'One horizontal strip', various: 'Several layouts to choose from' }[v] || 'Layout not confirmed'),
+    strips: b => b.strips ? `${b.strips} strip${b.strips > 1 ? 's' : ''} per session` : 'Not confirmed',
     price: b => b.price || 'Price not listed',
-    frames: b => b.frames ? `${b.frames} frames` : 'Frames not confirmed',
+    frames: b => b.frames ? `${b.frames} frames` : b.frames_note === 'Various' ? 'Various frame options' : 'Frames not confirmed',
     yn: v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : 'Not confirmed',
+    payment: v => ({ card: 'Card only', cash: 'Cash only', both: 'Card and cash' }[v] || 'Not confirmed'),
     booking: v => ({ 'walk-in': 'Walk-in only', booking: 'Booking needed', both: 'Walk-in or booking' }[v] || 'Not confirmed')
   };
-  const format = b => [label.type(b.type), b.tone !== 'unknown' ? label.tone(b.tone).toLowerCase() : '', b.frames ? b.frames + ' frames' : ''].filter(Boolean).join(' · ');
+  const format = b => [b.type !== 'unknown' ? label.type(b.type) : 'Photo booth', b.tone !== 'unknown' ? label.tone(b.tone).toLowerCase() : '', b.frames ? b.frames + ' frames' : ''].filter(Boolean).join(' · ');
 
   function tags(b) {
+    const pay = { card: 'Card only', cash: 'Cash only', both: 'Card & cash' }[b.payment];
     const t = (name, v) => v === 'yes' ? `<span class="tag yes">${name} ✓</span>` : v === 'no' ? `<span class="tag">No ${name.toLowerCase()}</span>` : '';
-    return [b.booking === 'walk-in' ? '<span class="tag yes">Walk-in ✓</span>' : b.booking === 'booking' ? '<span class="tag yes">Booking needed</span>' : '',
-      t('QR video', b.qr_video), t('Props', b.props), t('Phone stand', b.phone_stand),
+    const acc = b.access === 'free' ? '<span class="tag yes">Free access</span>' : b.access === 'private' ? '<span class="tag priv">Private access</span>' : '';
+    return [acc, pay ? `<span class="tag">${pay}</span>` : '', b.booking === 'walk-in' ? '<span class="tag yes">Walk-in ✓</span>' : b.booking === 'booking' ? '<span class="tag yes">Booking needed</span>' : '',
+      t('QR', b.qr_video), t('Props', b.props), t('Phone stand', b.phone_stand),
+      b.kind === 'studio' ? '<span class="tag">Studio</span>' : '',
       b.kind === 'popup' ? `<span class="tag yes">Pop-up${b.popup_dates ? ' · ' + esc(b.popup_dates) : ''}</span>` : ''].join('');
   }
 
   /* Drawn example strip, used until a real example photo is added in the admin page */
   function strip(b, size = 'small') {
-    const n = b.frames || 4, grid = b.layout === 'grid';
+    const n = b.frames || 4, grid = b.layout === 'various' || b.layout === 'grid', row = b.layout === 'horizontal';
     const pal = b.tone === 'colour' ? [['#f6dde0', '#7a4a52'], ['#e9e5e3', '#5a5557'], ['#f2d0d5', '#6b4048'], ['#dcd7d5', '#4f4a4c']]
       : b.tone === 'sepia' ? [['#e6d3b6', '#4a3420'], ['#dcc6a4', '#3f2d1b']]
       : [['#cfcfcf', '#2a2a2a'], ['#bdbdbd', '#333'], ['#d9d9d9', '#262626'], ['#c4c4c4', '#2e2e2e']];
-    const W = size === 'big' ? 132 : 64, fh = size === 'big' ? (grid ? 92 : 104) : (grid ? 44 : 22), gap = size === 'big' ? 7 : 4;
-    const cols = grid ? 2 : 1, fw = (W - (size === 'big' ? 18 : 10) - gap * (cols - 1)) / cols;
+    const W = row ? (size === 'big' ? 220 : 110) : size === 'big' ? 132 : 64, fh = row ? (size === 'big' ? 56 : 24) : size === 'big' ? (grid ? 92 : 104) : (grid ? 44 : 22), gap = size === 'big' ? 7 : 4;
+    const cols = row ? n : grid ? 2 : 1, fw = (W - (size === 'big' ? 18 : 10) - gap * (cols - 1)) / cols;
     let cells = '';
     for (let i = 0; i < n; i++) {
       const [bg, fg] = pal[i % pal.length], dx = [0, -4, 4, 0][i % 4];
@@ -99,7 +107,7 @@ window.Emoi = (() => {
 
   /* Map pins (Leaflet) */
   function pinIcon(b, n) {
-    const cls = ['pin', b.type === 'digital' ? 'digital' : '', b.kind === 'store' ? 'store' : '', b.kind === 'popup' ? 'popup' : '', n ? 'numbered' : ''].join(' ');
+    const cls = ['pin', b.type === 'digital' ? 'digital' : '', b.kind === 'store' || b.kind === 'studio' ? 'store' : '', b.kind === 'popup' ? 'popup' : '', n ? 'numbered' : ''].join(' ');
     const s = n ? 26 : 18;
     return L.divIcon({ className: '', html: `<div class="${cls}">${n || ''}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] });
   }
@@ -112,7 +120,7 @@ window.Emoi = (() => {
     }).addTo(map);
     return map;
   }
-  const popup = b => `<strong>${esc(b.name)}</strong><br>${esc(format(b))}<br>${esc(label.price(b))}<br><a href="booth.html?id=${encodeURIComponent(b.id)}">See details</a>`;
+  const popup = b => `<strong>${esc(b.name)}</strong><br>${esc(format(b))}<br>${esc(label.price(b))}${b.access !== 'unknown' ? ' · ' + label.access(b.access) : ''}<br><a href="booth.html?id=${encodeURIComponent(b.id)}">See details</a>`;
 
   /* Turn a typed place into coordinates (OpenStreetMap's free search) */
   async function geocode(q) {
